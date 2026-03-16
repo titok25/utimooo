@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagamento Pix - Nike</title>
+    <link rel="stylesheet" href="carrinho.css">
+    <style>
+        .pay-container { max-width: 500px; margin: 40px auto; text-align: center; padding: 20px; font-family: sans-serif; }
+        #qrCodeImg { width: 260px; height: 260px; margin: 20px auto; border: 1px solid #f5f5f5; padding: 10px; display: block; }
+        .pix-box { background: #f9f9f9; padding: 20px; border-radius: 12px; margin-top: 20px; }
+        .copy-input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; margin: 10px 0; font-size: 12px; color: #666; }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #111; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 20px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="pay-container">
+        <h2 id="statusTitle">Gerando seu PIX...</h2>
+        <div id="loading" class="loader"></div>
+
+        <div id="pixArea" style="display: none;">
+            <p>Escaneie o QR Code abaixo para pagar:</p>
+            <img id="qrCodeImg" src="" alt="QR Code Pix">
+            <div class="pix-box">
+                <p><strong>Copia e Cola</strong></p>
+                <input type="text" id="pixCopiaCola" class="copy-input" readonly>
+                <button class="checkout-btn" onclick="copiar()">Copiar Código Pix</button>
+            </div>
+            <p style="font-size: 13px; color: #707072; margin-top: 20px;">A confirmação é automática e leva alguns segundos.</p>
+        </div>
+    </div>
+
+    <script>
+        async function gerarPix() {
+            const cart = JSON.parse(localStorage.getItem('nikeCloneCart'));
+            const user = JSON.parse(localStorage.getItem('dadosUsuario'));
+
+            if (!cart || !user) {
+                alert("Sessão expirada. Volte ao início.");
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Calcula o total com desconto
+            const subtotal = cart.items.reduce((acc, i) => acc + (i.price * i.quantity), 0);
+            const total = (subtotal * 0.9).toFixed(2);
+
+            try {
+                const response = await fetch('/api/create-pix-transaction', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        amount: total,
+                        customer: {
+                            name: user.nome,
+                            email: user.email,
+                            document: { type: "CPF", number: user.cpf }
+                        },
+                        items: cart.items.map(i => ({
+                            title: i.name,
+                            unitPrice: i.price,
+                            quantity: i.quantity
+                        }))
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.data && result.data.qrCode) {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('statusTitle').innerText = 'Aguardando Pagamento';
+                    document.getElementById('pixArea').style.display = 'block';
+                    
+                    // A API retorna o QR Code em Base64 ou URL
+                    document.getElementById('qrCodeImg').src = result.data.qrCode.startsWith('http') ? result.data.qrCode : result.data.qrCode;
+                    document.getElementById('pixCopiaCola').value = result.data.pix.copyPaste;
+
+                    // Verifica status a cada 7 segundos
+                    iniciarVerificacao(result.data.id);
+                } else {
+                    throw new Error(result.error || "Erro desconhecido na API");
+                }
+            } catch (error) {
+                console.error("Erro:", error);
+                document.getElementById('statusTitle').innerText = "Erro ao gerar PIX";
+                document.getElementById('loading').style.display = 'none';
+                alert("Erro ao conectar com o servidor de pagamento. Verifique se as chaves da API estão corretas.");
+            }
+        }
+
+        function iniciarVerificacao(transactionId) {
+            const interval = setInterval(async () => {
+                try {
+                    const res = await fetch(`/api/check-transaction-status?id=${transactionId}`);
+                    const statusJson = await res.json();
+
+                    if (statusJson.status === 'paid' || statusJson.status === 'completed') {
+                        clearInterval(interval);
+                        localStorage.removeItem('nikeCloneCart');
+                        window.location.href = 'sucesso.html';
+                    }
+                } catch (e) {
+                    console.log("Verificando...");
+                }
+            }, 7000);
+        }
+
+        function copiar() {
+            const input = document.getElementById('pixCopiaCola');
+            input.select();
+            document.execCommand('copy');
+            alert("Código Pix copiado!");
+        }
+
+        window.onload = gerarPix;
+    </script>
+</body>
+</html>

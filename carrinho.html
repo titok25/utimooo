@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrinho - Nike.com</title>
+  <!-- Meta Pixel Code -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1698382217501175');
+  fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none" src="tr?id=1698382217501175&ev=PageView&noscript=1"></noscript>
+  <!-- End Meta Pixel Code -->
+  <link rel="stylesheet" href="carrinho.css">
+</head>
+<body>
+  <header class="cart-header">
+    <div class="cart-header__inner">
+      <a href="index.html" class="cart-header__logo" aria-label="Ir para a home">
+        <img src="v11-262-1/images/brands/logo.svg" alt="" width="39" height="14">
+      </a>
+    </div>
+  </header>
+
+  <main class="cart-page">
+    <div class="cart-page__inner">
+      <nav class="steps" aria-label="Etapas da compra">
+        <span class="step is-active">Carrinho</span>
+        <span class="step">Identificacao</span>
+        <span class="step">Pagamento</span>
+      </nav>
+
+      <div class="cart-layout">
+        <section class="cart-main">
+          <h1 class="cart-title">Carrinho</h1>
+
+          <div class="cart-empty hidden" id="cartEmpty">
+            <p class="cart-empty__title">Seu carrinho esta vazio</p>
+            <p class="cart-empty__text">Navegue pelas categorias da loja ou faca uma busca pelo seu produto.</p>
+            <a href="index.html" class="cart-empty__btn">Continuar comprando</a>
+          </div>
+
+          <div id="cartItems" class="cart-items"></div>
+          <a href="index.html" class="cart-continue" id="cartContinue" style="display: none;">Continuar comprando</a>
+        </section>
+
+        <aside class="order-summary">
+          <h2 class="order-summary__title">Resumo do pedido</h2>
+          <ul class="summary-list">
+            <li><span>Subtotal</span><strong id="summarySubtotal">R$ 379,99</strong></li>
+            <li><span>Frete</span><strong>A calcular</strong></li>
+            <li><span>Total</span><strong id="summaryTotal">R$ 379,99</strong></li>
+            <li class="summary-pix"><span>Total no Pix (10% off)</span><strong id="summaryPix">R$ 341,99</strong></li>
+          </ul>
+          <button type="button" class="checkout-btn" id="finalizarCompra">Finalizar compra</button>
+          <p class="summary-note">Os produtos no carrinho nao estao reservados. Finalize seu pedido antes que o estoque acabe.</p>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <script src="carrinho.js"></script>
+</body>
+</html>
